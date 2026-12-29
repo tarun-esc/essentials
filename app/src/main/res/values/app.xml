@@ -1,0 +1,10 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/launch</item>
+        <item name="android:windowSplashScreenBackground">@color/launch</item>
+        <item name="android:colorAccent">#EA3840</item>
+    </style>
+    <color name="launch">#F6F6F4</color>
+    <string name="service_details">Recognizes presses of the Essential Key to run your shortcuts. Android gives key filters access to hardware key events. Essentials ignores other keys, does not read your screen and sends no data off your phone.</string>
+</resources>
