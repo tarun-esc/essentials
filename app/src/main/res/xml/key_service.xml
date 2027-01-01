@@ -1,4 +1,4 @@
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:canRequestFilterKeyEvents="true" android:accessibilityFlags="flagRequestFilterKeyEvents"
     android:description="@string/service_details" android:accessibilityFeedbackType="feedbackGeneric"
-    android:canRetrieveWindowContent="false" android:isAccessibilityTool="false"/>
+    android:canPerformGestures="true" android:canRetrieveWindowContent="false" android:isAccessibilityTool="false"/>

@@ -4,8 +4,9 @@ enum class Press(val title: String) {
     SINGLE("Single press"), DOUBLE("Double press"), HOLD("Press and hold")
 }
 enum class Shortcut(val title: String) {
-    NONE("None"), SOUND("Mute, vibrate, ring"), FLASH("Flashlight"), CAMERA("Camera"),
-    QR("QR code scanner"), APP("Open an app"), POWER("Power menu"), SPACE("Essential Space");
+    NONE("None"), SOUND("Ring, vibrate, mute"), FLASH("Flashlight"), CAMERA("Camera"),
+    QR("QR code scanner"), APP("Open an app"), SCREENSHOT("Screenshot"),
+    CIRCLE("Circle to Search"), ASSISTANT("Google Assistant"), POWER("Power menu"), SPACE("Essential Space");
     fun allowed(p: Press) = this != SOUND || p == Press.SINGLE
 }
 enum class Phone(val code: String, val title: String, val codename: String) {
@@ -35,6 +36,7 @@ enum class Phone(val code: String, val title: String, val codename: String) {
 class GestureEngine(
     private val doubleMs: Long = 300,
     private val holdMs: Long = 500,
+    private val doubleMapped: Boolean = true,
     private val emit: (Press) -> Unit
 ) {
     private var down: Long? = null
@@ -71,7 +73,11 @@ class GestureEngine(
             if (down == null) return
             down = null
             if (!held) {
-                if (second) emit(Press.DOUBLE) else waitUntil = time + doubleMs
+                when {
+                    !doubleMapped -> emit(Press.SINGLE)
+                    second -> emit(Press.DOUBLE)
+                    else -> waitUntil = time + doubleMs
+                }
             }
             second = false
             held = false

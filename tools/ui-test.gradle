@@ -4,3 +4,10 @@ dependencies {
     testImplementation "org.robolectric:robolectric:4.14.1"
     testImplementation "androidx.compose.ui:ui-test-junit4:1.8.0"
 }
+
+configurations.matching { it.name.contains("UnitTest") }.configureEach {
+    exclude group: "org.conscrypt", module: "conscrypt-android"
+    exclude group: "org.bouncycastle", module: "bcprov-jdk18on"
+    exclude group: "org.bouncycastle", module: "bcutil-jdk18on"
+    exclude group: "org.bouncycastle", module: "bcpkix-jdk18on"
+}

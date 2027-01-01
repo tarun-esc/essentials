@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.*
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.*
 
-enum class Page { WELCOME, SETUP, HOME, PICK, APPS, SETTINGS, TEST, TIMING }
+enum class Page { WELCOME, SETUP, HOME, PICK, APPS, SETTINGS, TEST, TIMING, TUTORIAL, ADVANCED }
 class MainActivity : ComponentActivity() {
     private var revision by mutableIntStateOf(0)
     override fun onResume() {
@@ -43,13 +43,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme(colorScheme=if(isSystemInDarkTheme()) dark else light) {
+            MaterialTheme(colorScheme=if(isSystemInDarkTheme()) dark else light,typography=AppType) {
                 Surface(Modifier.fillMaxSize(),color=bg,contentColor=ink) { App(revision) }
             }
         }
     }
     private fun access() = launch(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-    private fun sound() = launch(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
     private fun info() = launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))
 
     @Composable private fun App(epoch:Int) {
@@ -57,6 +56,12 @@ class MainActivity : ComponentActivity() {
         var current by rememberSaveable { mutableStateOf(Press.SINGLE) }
         var dialog by rememberSaveable { mutableStateOf("") }
         val phone=detected
+        val spaceDisabled=Bridge.changed.isNotEmpty()
+        var guideFrom by rememberSaveable { mutableStateOf(Page.HOME) }
+        var advancedFrom by rememberSaveable { mutableStateOf(Page.HOME) }
+        fun guide() { guideFrom=page; page=Page.TUTORIAL }
+        fun advanced() { advancedFrom=page; page=Page.ADVANCED }
+        var expanded by rememberSaveable { mutableStateOf(false) }
         val connected=Status.service!=null
         val enabled=prefs.getBoolean("enabled",false)
         val cameraPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -69,6 +74,8 @@ class MainActivity : ComponentActivity() {
                 Page.SETUP -> Page.WELCOME
                 Page.APPS -> Page.PICK
                 Page.TIMING -> Page.SETTINGS
+                Page.TUTORIAL -> guideFrom
+                Page.ADVANCED -> advancedFrom
                 else -> Page.HOME
             }
         }
@@ -82,8 +89,7 @@ class MainActivity : ComponentActivity() {
                 .putString("label$current",label).apply()
             revision++
             page=Page.HOME
-            if(s in listOf(Shortcut.FLASH,Shortcut.QR) && !cameraGranted) camera()
-            if(s==Shortcut.SOUND && !soundGranted) dialog="Sound access"
+            if(s==Shortcut.FLASH && !cameraGranted) camera()
         }
         BackHandler(page!=Page.HOME && page!=Page.WELCOME) { back() }
         if(dialog.isNotEmpty()) {
@@ -91,9 +97,13 @@ class MainActivity : ComponentActivity() {
             AlertDialog(onDismissRequest={dialog=""},containerColor=panel,title={Text(question,color=ink)},
                 text={Text(when(question){
                     "Reset shortcuts" -> "All three gestures will be set to None. Your permissions and timing settings will stay the same."
-                    "Restore Essential Space" -> "This stops remapping and turns off the Essentials accessibility service. Your shortcuts are saved. Nothing’s original handlers stay installed."
-                    "Camera permission" -> "Flashlight and QR scanning need camera permission. You can allow it in App info → Permissions."
-                    else -> "Android may change Do Not Disturb when you switch to silent mode. Allow Do Not Disturb access for Essentials to enable the sound cycle."
+                    "Return key to Nothing OS" -> "Stop remapping and disconnect Accessibility. Your shortcuts stay saved."
+                    "Camera permission" -> "The flashlight needs camera access. Allow it in App info → Permissions."
+                    "Disable Essential Space?" -> "Disable Nothing’s Essential Space and Essential Recorder for the owner profile. Capture and recording will stop. This persists after reboot and uninstall. Enable Essential Space here before uninstalling Essentials."
+                    "Enable previously disabled apps?" -> "Essential Space or Essential Recorder was turned off outside this installation. Enable both installed Nothing apps for the owner profile?"
+                    "Restore Essential Space?" -> "Re-enable only the Nothing apps that Essentials disabled. To return the key to Nothing OS, pause remapping too."
+                    "Screen-off detection" -> "When remapping is on, Wireless ADB will check the phone’s button input for the Essential Key while the screen is off. No key history is saved. This may affect battery life."
+                    else -> "This shortcut holds the bottom centre of the navigation bar. Enable Circle to Search in Android settings and keep the bar visible in portrait. On unsupported devices, Android may run a different Home action."
                 },color=muted)},
                 confirmButton={TextButton(onClick={
                     dialog=""
@@ -104,32 +114,51 @@ class MainActivity : ComponentActivity() {
                             edit.apply()
                             revision++
                         }
-                        "Restore Essential Space" -> {
-                            put("enabled",false); put("bridge",false)
+                        "Return key to Nothing OS" -> {
+                            put("enabled",false)
+                            put("screenOff",false)
                             Status.service?.disableSelf()
                             page=Page.HOME
                         }
                         "Camera permission" -> info()
-                        else -> sound()
+                        "Disable Essential Space?" -> Bridge.setDisabled(true)
+                        "Restore Essential Space?" -> Bridge.setDisabled(false)
+                        "Enable previously disabled apps?" -> Bridge.setDisabled(false,recover=true)
+                        "Screen-off detection" -> put("screenOff",true)
+                        "Circle to Search" -> assign(Shortcut.CIRCLE)
                     }
                 }) { Text(when(question) {
                     "Reset shortcuts" -> "Reset"
-                    "Restore Essential Space" -> "Restore"
+                    "Return key to Nothing OS" -> "Disconnect"
+                    "Disable Essential Space?" -> "Disable"
+                    "Restore Essential Space?" -> "Restore"
+                    "Enable previously disabled apps?" -> "Enable"
+                    "Screen-off detection" -> "Enable"
+                    "Circle to Search" -> "Assign"
                     else -> "Open settings"
                 },color=ink) }},dismissButton={TextButton(onClick={dialog=""}){Text("Cancel",color=muted)}})
         }
         Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal=20.dp)) {
-            val root=page==Page.HOME || page==Page.WELCOME
-            Row(Modifier.fillMaxWidth().height(60.dp),verticalAlignment=Alignment.CenterVertically) {
-                if(root) DotMark() else IconButton(onClick={back()}) { Symbol(R.drawable.ic_arrow_left,"Back") }
-                Spacer(Modifier.weight(1f))
-                if(page==Page.HOME) IconButton(onClick={page=Page.SETTINGS}) { Symbol(R.drawable.ic_settings_2,"Settings") }
+            if(page!=Page.HOME) {
+                Row(Modifier.fillMaxWidth().height(64.dp),verticalAlignment=Alignment.CenterVertically) {
+                    if(page==Page.WELCOME) {
+                        Image(painterResource(R.drawable.artwork),"Essentials logo",Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)))
+                    } else IconButton(onClick={back()}) { Symbol(R.drawable.ic_arrow_left,"Back") }
+                    if(page==Page.WELCOME || page==Page.SETUP || page==Page.ADVANCED) {
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick={guide()}) {
+                            Symbol(R.drawable.ic_book_open,size=18)
+                            Spacer(Modifier.width(8.dp))
+                            Text("View tutorial",color=ink)
+                        }
+                    }
+                }
             }
             if(page==Page.APPS) {
                 Apps { component,label -> assign(Shortcut.APP,component,label) }
                 return@Column
             }
-            key(page,epoch) {
+            key(page) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom=20.dp)) {
                     when(page) {
                         Page.WELCOME -> {
@@ -143,23 +172,33 @@ class MainActivity : ComponentActivity() {
                         }
                         Page.SETUP -> {
                             Heading("Set up your key")
-                            Caption("Essentials uses Android Accessibility to recognize single, double and long presses and open the power menu.")
+                            Caption("Essentials uses Android Accessibility to recognize your key presses and run shortcuts.")
                             Section("Required for the physical key")
                             Group {
                                 Tile("Accessibility",if(connected) "Connected" else "Select Essentials and turn it on",R.drawable.ic_accessibility) { access() }
+                                if(!connected && Build.VERSION.SDK_INT>=33)
+                                    Tile("Restricted setting?", "If you trust Essentials, open App info → ⋮ → Allow restricted settings",R.drawable.ic_shield_check) { info() }
                             }
-                            Spacer(Modifier.height(18.dp))
-                            Caption("Android gives this service access to hardware key events. Essentials filters for scan code 250, ignores other keys and never reads screen content. Your data stays on this phone.")
                             Section("Only when needed")
                             Group {
-                                Tile("Camera","Flashlight and QR scanning", R.drawable.ic_camera,tail={}) { if(!cameraGranted) camera() else info() }
-                                Tile("Do Not Disturb","Mute, vibrate and ring", R.drawable.ic_audio_lines,tail={}) { sound() }
+                                Tile("Camera",if(cameraGranted) "Flashlight · Allowed" else "Flashlight only", R.drawable.ic_camera) { if(!cameraGranted) camera() else info() }
                             }
-                            Spacer(Modifier.height(14.dp))
+                            Spacer(Modifier.height(18.dp))
                             Caption("You can set up shortcuts first and grant access later.")
+                            TextButton(onClick={expanded=!expanded},contentPadding=PaddingValues(horizontal=0.dp)) {
+                                Text(if(expanded) "View less" else "View more",color=ink)
+                                Spacer(Modifier.width(5.dp))
+                                Box(Modifier.rotate(if(expanded) 180f else 0f)) { Symbol(R.drawable.ic_chevron_down,size=17) }
+                            }
+                            if(expanded) Caption("Android shares hardware key events with Essentials. It ignores other keys, never reads your screen and stores your shortcuts on this phone.")
                         }
                         Page.HOME -> {
-                            Heading("Essential Key")
+                            Row(Modifier.fillMaxWidth().padding(top=20.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Heading("Essential Key",Modifier.weight(1f))
+                                IconButton(onClick={page=Page.SETTINGS},modifier=Modifier.offset(y=(-4).dp)) {
+                                    Symbol(R.drawable.ic_gear,"Settings",size=26)
+                                }
+                            }
                             Group {
                                 Tile(if(!connected) "Connect your key" else if(enabled) "Remapping on" else "Remapping paused",
                                     if(!connected) "Enable Accessibility" else phone?.title ?: Build.MODEL,
@@ -175,19 +214,21 @@ class MainActivity : ComponentActivity() {
                                     val action=read(press)
                                     Tile(press.title,when {
                                         action==Shortcut.APP -> appLabel(press)
-                                        action in listOf(Shortcut.FLASH,Shortcut.QR) && !cameraGranted -> action.title+" · Needs camera access"
-                                        action==Shortcut.SOUND && !soundGranted -> action.title+" · Needs access"
+                                        action==Shortcut.FLASH && !cameraGranted -> action.title+" · Needs camera access"
+                                        action==Shortcut.SPACE && spaceDisabled -> "Essential Space · Disabled"
                                         else -> action.title
                                     },leading={GestureGlyph(press)}) { current=press; page=Page.PICK }
                                 }
                             }
-                            Section("Diagnostics")
+                            Section("Tools")
                             Group {
                                 Tile("Test your key",if(Status.count==0) "Try shortcuts and check detection" else "${Status.gesture} · ${Status.count} events",R.drawable.ic_activity) { page=Page.TEST }
+                                Tile("Advanced controls",if(spaceDisabled) "Essential Space off · Tap to restore" else Bridge.status,R.drawable.ic_wifi) { advanced() }
+                                Tile("View tutorial","Setup and troubleshooting",R.drawable.ic_book_open) { guide() }
                             }
                             if(Press.entries.all { read(it)==Shortcut.NONE }) {
                                 Spacer(Modifier.height(14.dp))
-                                Caption("Choose a gesture to assign your first shortcut. Until then, presses pass through to Nothing OS.")
+                                Caption(if(spaceDisabled) "Choose a gesture to assign your first shortcut." else "Choose a gesture to assign your first shortcut. Until then, presses pass through to Nothing OS.")
                             }
                         }
                         Page.PICK -> {
@@ -197,37 +238,53 @@ class MainActivity : ComponentActivity() {
                             Group {
                                 Shortcut.entries.filter { it.allowed(current) }.forEach { s ->
                                     val selected=read(current)==s
-                                    val available=s!=Shortcut.SPACE || spaceIntent!=null
+                                    val available=s!=Shortcut.SPACE || (!spaceDisabled && spaceIntent!=null)
                                     Tile(s.title,when {
+                                        s==Shortcut.SPACE && spaceDisabled -> "Disabled in Settings"
+                                        s==Shortcut.QR -> "Google Play services"
+                                        s==Shortcut.CIRCLE -> "Hold the navigation bar · Experimental"
+                                        s==Shortcut.ASSISTANT -> "Uses the voice assistant on this phone"
                                         !available -> "Unavailable on this phone"
                                         s==Shortcut.APP && selected -> appLabel(current)
-                                        s==Shortcut.SOUND -> "Cycle through sound modes"
+                                        s==Shortcut.SOUND -> "Cycle modes without enabling DND"
                                         else -> null
                                     },s.icon,available,tail={
                                         RadioButton(selected,null,Modifier.size(24.dp),colors=RadioButtonDefaults.colors(selectedColor=ink,unselectedColor=muted.copy(.6f)))
-                                    }) { if(s==Shortcut.APP) page=Page.APPS else assign(s) }
+                                    }) {
+                                        when(s) {
+                                            Shortcut.APP -> page=Page.APPS
+                                            Shortcut.CIRCLE -> dialog="Circle to Search"
+                                            else -> assign(s)
+                                        }
+                                    }
                                 }
                             }
                         }
                         Page.SETTINGS -> {
                             Heading("Settings")
+                            val haptic=prefs.getBoolean("haptic",true)
                             Group {
-                                Toggle("Haptic feedback","Vibrate when a shortcut runs",prefs.getBoolean("haptic",true)){ put("haptic",it) }
+                                Toggle("Haptic feedback","Vibrate when a shortcut runs",haptic){ put("haptic",it) }
+                                if(haptic) Intensity()
                                 Tile("Gesture timing", "${prefs.getInt("double",300)} ms double · ${prefs.getInt("hold",500)} ms hold",R.drawable.ic_timer) { page=Page.TIMING }
-                                Toggle("Screen-off helper","Requires the ADB helper to be running",prefs.getBoolean("bridge",false)){ put("bridge",it) }
-                                if(prefs.getBoolean("bridge",false)) Toggle("Use helper when awake","Only if Android misses key events",prefs.getBoolean("fallback",false)) {put("fallback",it)}
                             }
-                            Spacer(Modifier.height(12.dp))
-                            Caption("Screen-off detection depends on Nothing OS. If Android blocks presses, use the optional helper in the source download. Only flashlight and sound can run while locked.")
+                            Section("Setup")
+                            Group {
+                                Tile("Advanced controls",Bridge.status,R.drawable.ic_wifi) { advanced() }
+                                Tile("View tutorial","Permissions and shortcuts",R.drawable.ic_book_open) { guide() }
+                            }
                             Section("Permissions")
                             Group {
                                 Tile("Accessibility",if(connected) "Connected" else "Off",R.drawable.ic_accessibility) { access() }
-                                Tile("Camera",if(cameraGranted) "Allowed" else "Not allowed",R.drawable.ic_camera) { if(cameraGranted) info() else camera() }
-                                Tile("Do Not Disturb",if(soundGranted) "Allowed" else "Not allowed",R.drawable.ic_audio_lines) { sound() }
+                                if(!connected && Build.VERSION.SDK_INT>=33)
+                                    Tile("App info","Access to restricted settings",R.drawable.ic_shield_check) { info() }
+                                Tile("Camera",if(cameraGranted) "Allowed" else "Flashlight only",R.drawable.ic_camera) { if(cameraGranted) info() else camera() }
                             }
                             Section("Defaults")
                             Group {
-                                Tile("Restore Essential Space", "Stop intercepting the key", R.drawable.ic_rotate_ccw) { dialog="Restore Essential Space" }
+                                Tile("Return key to Nothing OS", "Disconnect Accessibility", R.drawable.ic_rotate_ccw) {
+                                    if(spaceDisabled) message("Restore Essential Space first") else dialog="Return key to Nothing OS"
+                                }
                                 Tile("Reset shortcuts",icon=R.drawable.ic_circle_dashed) { dialog="Reset shortcuts" }
                             }
                             Section("About")
@@ -238,6 +295,9 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
+                        Page.TUTORIAL -> Tutorial({access()},{info()})
+                        Page.ADVANCED -> Advanced(this@MainActivity,connected,enabled,
+                            prefs.getBoolean("screenOff",false),{ key,on -> put(key,on) },{dialog=it},{access()})
                         Page.TEST -> Diagnostics(epoch)
                         Page.TIMING -> {
                             Heading("Gesture timing")
@@ -258,6 +318,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @Composable private fun Intensity() {
+        var value by remember { mutableFloatStateOf(prefs.getInt("intensity",60).toFloat()) }
+        Column(Modifier.fillMaxWidth().background(panel).padding(horizontal=18.dp,vertical=12.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Vibration intensity",Modifier.weight(1f),color=ink,fontSize=16.sp)
+                Text("${value.toInt()}%",color=muted,fontSize=14.sp)
+            }
+            Slider(value,{value=it},valueRange=1f..100f,modifier=Modifier.semantics { contentDescription="Vibration intensity" },
+                onValueChangeFinished={
+                    prefs.edit().putInt("intensity",value.toInt()).apply()
+                    runCatching { vibrateKey(level=value.toInt()) }
+                })
+        }
+    }
     @Composable private fun Timing(label:String,key:String,default:Int,min:Int,max:Int) {
         var value by remember { mutableFloatStateOf(prefs.getInt(key,default).toFloat()) }
         Column(Modifier.fillMaxWidth().padding(bottom=14.dp).background(panel,RoundedCornerShape(24.dp)).padding(19.dp)) {

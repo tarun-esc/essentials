@@ -13,4 +13,12 @@ In order, phone1 through phone8 correspond to Phone (3a), Phone (3a) Pro, Phone 
 - https://cdn.shopify.com/s/files/1/0586/3270/0077/files/Phone-4a-Pro-Black.png?v=1772251228
 - https://cdn.shopify.com/s/files/1/0586/3270/0077/files/product-thumbnail-black.webp?v=1783318425
 
-The UI uses Space Grotesk (SIL Open Font License, see SPACE-LICENSE.txt) and converted Lucide 0.468.0 icons (see LUCIDE-LICENSE.txt). QR decoding uses ZXing Core 3.5.3. Kotlin, AndroidX and ZXing are Apache 2.0 components. Model identifiers were checked against https://github.com/KHwang9883/MobileModels/blob/master/brands/nothing.md. Essentials is an independent project and has no affiliation with Nothing.
+The UI uses [Space Grotesk](https://github.com/floriankarsten/space-grotesk) under the SIL Open Font License in SPACE-LICENSE.txt, converted Lucide 0.468.0 icons (LUCIDE-LICENSE.txt) and custom vectors. QR scanning uses [Google code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) through Google Play services. Model identifiers were originally checked against [MobileModels](https://github.com/KHwang9883/MobileModels/blob/master/brands/nothing.md).
+
+## Wireless ADB components
+
+- [libadb-android 3.1.1](https://github.com/MuntashirAkon/libadb-android/tree/3.1.1) by Muntashir Al-Islam. Apache-2.0 option, with BSD and MIT portions credited to Cameron Gutman, Sam Palmer and Google. The Android mDNS utility credits 南宫雪珊 and Muntashir Al-Islam.
+- [spake2-android 2.2.1 source](https://github.com/MuntashirAkon/spake2-java/tree/2.2.1) by Muntashir Al-Islam, LGPL-3.0. Used unmodified via Gradle. To replace it, build the library from source, substitute its Android artifact in Gradle, rebuild Essentials and sign the resulting APK with your own key. Modification and reverse engineering for debugging changes to the LGPL component are permitted.
+- [Conscrypt Android 2.5.3](https://github.com/google/conscrypt) for TLS and [Bouncy Castle 1.87](https://www.bouncycastle.org/) for certificate creation and ADB library dependencies.
+
+See the [license texts](docs/licenses). Kotlin and AndroidX are Apache 2.0 components. The repository license covers original code separately from third-party components and artwork.

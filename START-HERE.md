@@ -1,58 +1,63 @@
-# Essentials 0.0.1
+# Essentials 0.0.3 preview
 
-A local Essential Key remapper for Nothing and CMF phones, built with Kotlin and Jetpack Compose. Requires Android 12 or later. This is a prototype. Device recognition and physical key delivery are separate checks.
+## Install on your Phone (3a)
 
-## First run on the Phone (3a)
+1. Before removing a previous build, **restore Essential Space if you disabled it**, note your three mappings and timing, and disconnect the old service. The preview uses a new test certificate. Android cannot update a differently signed package in place. Uninstalling clears all Essentials settings. If you want to keep your current installation, test on a second phone or build the source with your existing signing key.
+2. Leave Play Protect enabled. Open a trusted APK. If Google blocks the installation, stop and consult the [review note](docs/PLAY-PROTECT.md). The in-app guide is available only after installation.
+3. Confirm the phone and tap **Get started**. The **View tutorial** link opens the offline setup guide. Choose **Accessibility → Essentials** and review Android’s disclosure. Allow access only if you trust the build. If Android shows a restricted setting on Android 13 or later, use **Restricted setting?** to open App info. In the top-right ⋮ menu, select **Allow restricted settings** if available. Authenticate and return to Accessibility. A managed phone may prohibit this.
+4. Choose **Continue**. You may also set up mappings without Accessibility and connect later. Select **Single press → Flashlight**. Grant camera access in the Android dialog. Leave **Double press** at **None** and try a few taps. Each release should run immediately. A mapped double press adds a short wait.
+5. Try **Test your key**. A short physical press should produce two events. The on-screen pad runs your actions even when remapping is paused. A missing physical event can indicate a disabled service, another key filter or firmware routing.
+6. Open the gear for gesture timing, haptic feedback and intensity. Select a shortcut for each gesture. The Home switch temporarily pauses remapping. Choose **Settings → Return key to Nothing OS** to stop the service after restoring any disabled Nothing apps.
 
-1. Install the signed test APK. If your phone is attached to your personal Windows laptop and already authorized for USB debugging, you can run the following command from your download folder.
+## Sound and shortcuts
 
-   ```powershell
-   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r ".\Essentials-0.0.1-debug.apk"
-   ```
+- Assign **Ring, vibrate, mute** to Single press. From Ring, successive presses should select Vibrate, Mute, Ring. The app checks the actual mode and serializes taps. It skips changes while Do Not Disturb is active and never requests notification policy access.
+- Standard mute silences ringtone and notification audio through the volume APIs. Android may still show Ring or vibrate for calls. The app checks the streams and tries to return to Vibrate if the phone rejects mute. Media and alarm volumes are left alone.
+- A live Wireless ADB connection enables an additional path. Essentials requests Android’s internal silent mode only when the system reports that silent mode does not activate DND. Unknown policies fall back to audio mute. Test both paths on your firmware.
+- Google Assistant requests the Google app’s voice assistant, then Android’s assistant if needed. The provider controls which assistant responds. The app cannot force a retired classic Assistant. A same-signature update recognizes saved Gemini mappings.
+- Camera prefers the built-in camera. QR scanning uses Google Play services and may need internet on first use to load Google's scanner. The result opens only when you select a link.
+- Android handles screenshots. Protected windows can block them. Circle to Search holds the bottom navigation bar and needs support on your phone. Test a manual hold in portrait first.
 
-2. Check that the welcome screen displays Nothing Phone (3a). Tap **Get started**. Read the permission disclosure, select Accessibility, and enable Essentials if you trust the app. Android may restrict accessibility services installed from downloaded APKs. You can use the on-screen test without enabling the service.
-3. Leave the gestures on **None**. Open **Test your key**. An unlocked single press should add two events, DOWN and UP. A double press should add four. Hold for at least half a second to test a long press. Nothing OS may still open Essential Space. Return to Essentials to see the event count.
-4. Choose **Single press → Flashlight** and grant camera permission. Test with the on-screen key, then try the physical key. A single press waits up to 300 ms for a second press. Hold fires at 500 ms by default. Adjust both in Settings. A second press held beyond the threshold counts as a hold.
-5. If the on-screen shortcut works but the counter stays at zero, check whether another accessibility service is already filtering keys. Record the device model, OS build, Android version, counter, last event, and whether Essential Space opened. Avoid sharing device serials or private logs.
+## Wireless ADB on the phone
 
-## What happens to Essential Space
+This is optional. Each phone needs its own pairing. Only use a trusted phone and Wi-Fi network. Pairing gives an app broad Android shell privileges. Review this build before granting that access. The app has a fixed list of operations, connects only to the phone itself and has no terminal or remote IP address input.
 
-With no assignments, physical events pass through. With any assignment active, the service tries to consume the complete key sequence. None then means no action for that gesture. Assign Essential Space to open its launcher when available. This shortcut cannot reproduce the system screenshot or voice-note capture.
+1. Open **Advanced controls → Open About phone**. Find Build number, often under Software info, and tap it seven times. Enter your screen lock if asked.
+2. Return to Essentials and tap **Start pairing**. Accept the notification prompt to enter the code without leaving Settings. On Android 12, this permission normally has no separate dialog.
+3. In Developer options, open **Wireless debugging**, enable it for the trusted network and select **Pair device with pairing code**.
+4. Leave the pairing sheet open. Pull down the notification shade. Match the port shown by Essentials to the port in the pairing sheet. Tap **Enter code**, type the six digits and send. Return to Essentials. Never share the code. If the two-minute prompt expires, start again.
+5. If you declined notifications or discovery fails, put Settings and Essentials in split screen. Select **Pair manually in split screen**. Enter the port from the pairing sheet and the six-digit code. Tap **Pair this phone**.
+6. The app tries to connect after pairing. If asked, enter the **connection port** after the colon under **IP address & port** on the main Wireless debugging screen. This is different from the pairing port. Tap **Connect**.
+7. Check for **Connected to this phone**. Reconnect when the session ends or the phone restarts. The port can change. Use **Pair again** if Android forgot the key. No computer, Shizuku or shell commands are needed in this flow.
 
-Pause remapping on the home screen to pass events through. **Settings → Restore Essential Space** pauses interception, turns off helper use and disables this accessibility service. It retains your shortcuts. No system package is disabled or re-enabled. If Nothing intercepts the key independently, both actions may run. Pause remapping if this happens.
+### Essential Space and button controls
 
-## Optional ADB test
+- **Key remapping** controls custom shortcuts. Turning it off preserves mappings.
+- **Disable Essential Space** asks for confirmation. On the owner profile it disables the installed, enabled Nothing system packages for Essential Space and Essential Recorder. They remain installed. Other packages are left alone. With remapping also off, there should be no Essentials or native Space action on supported firmware.
+- **Enable Essential Space** restores packages changed by Essentials. If the apps were disabled outside this installation, the separate **Enable disabled Nothing apps** action asks for confirmation before enabling them. Leave it alone if a package was intentionally disabled by someone else.
+- **Restore Essential Space before uninstalling or clearing data.** Android retains disabled package states. Disconnecting, rebooting and pausing remapping do not restore them. If Essentials was removed, check Android Settings → Apps → Disabled apps. Select the apps you disabled and tap Enable. If needed, install the trusted build again and use the recovery action.
 
-The app listens for built-in scan code 250 through Android Accessibility. Delivery varies across models and firmware, especially during sleep. The helper is a temporary diagnostic option for an authorized ADB session. It forwards matching presses and cannot suppress an independent system action.
+### Screen-off detection
 
-1. Connect only the intended phone. Start the accessibility service, turn remapping on, assign Flashlight and grant camera permission.
-2. Turn on **Settings → Screen-off helper** in Essentials. Unless you also enable **Use helper when awake**, the app ignores helper messages while the display is interactive.
-3. In PowerShell from the project folder run `& .\tools\ScreenOff.ps1`. Keep that terminal and the USB connection open. Alternatively on Linux or macOS run `adb shell sh < tools/screen-off.sh`.
-4. Switch the screen off and test the flashlight. Check diagnostics after unlocking. If Android never delivers events while awake, enable the awake helper option too. ADB dispatch latency may affect double and hold timing.
-5. Press Ctrl+C, disable the helper toggle and disconnect. It does not register a startup service or change system packages. With the helper option enabled, the app relies on that session for the selected screen state.
+Turn on Accessibility, key remapping and **Screen-off detection**. Wait for **Listening for the Essential Key**. Try the flashlight with the display off, then after five minutes. A live ADB session, Wi-Fi and Wireless debugging are required for this helper. No permanent wake lock or battery exemption is requested. Doze, firmware and background restrictions may interrupt it. Test with Essential Space on and off. Personal apps require unlocking. Secure camera support depends on the phone.
 
-While locked or asleep, app launches, QR, camera, Essential Space and power menu are deliberately blocked. Flashlight and the sound cycle can run if the OS delivers events and permits the operation. Sleep, Do Not Disturb rules and camera availability can affect results.
+**Disconnect** ends the session and stops the helper. To revoke pairing in Android, open Wireless debugging → Paired devices → Essentials → Forget. Turn Wireless debugging off when finished. If you plan to uninstall, restore the Nothing apps first.
 
-## Development
+## Update your repository and sign releases
 
-Extract this archive into the existing Essentials repository so `settings.gradle.kts` sits beside the existing README and LICENSE. The archive omits those files, .git, signing credentials and local SDK paths. Open the folder in Android Studio. Use JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Install missing packages when prompted. The first sync requires an internet connection.
+Extract the source ZIP to a temporary folder. Open the extracted folder directly in Android Studio, or merge its contents into your local repository on a new branch. Keep your existing .git, LICENSE, local.properties and private keystore. Files retired from 0.0.2 include the two helper interfaces under app/src/main/aidl, the unused geist.ttf, GEIST-LICENSE.txt, SHIZUKU-LICENSE.txt and the two ScreenOff scripts in tools. Review your local changes before retiring those files. No signing key is bundled.
+
+Use JDK 17, Android SDK 35 and Build Tools 35.0.0. The first sync needs Google Maven, Maven Central and JitPack. On Windows, from the project root run
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat -PuiTests testDebugUnitTest
 ```
 
-The local test build is written to `app/build/outputs/apk/debug/app-debug.apk`. The GitHub Actions workflow builds a debug artifact. It never publishes a release. Review the workflow and the artwork credits before pushing.
+The second command runs the expanded suite and saves simulated screens under app/build/screenshots. The local TLS server in the test suite supplies synthetic responses. It never contacts your phone. Follow the [physical tests](docs/PHONE-TESTS.md) before publishing.
 
-Application ID is `com.tarunesc.essentials`. This test APK has a temporary debug signature. A local build or CI build signed with another key requires uninstalling the existing build, which clears settings. For public releases use Android Studio's Generate Signed Bundle or APK wizard, select APK, create a private keystore outside Git, back it up securely, and use the same key and a higher versionCode on subsequent releases. Keep the keystore and passwords private.
+For public releases use Android Studio → Build → Generate Signed Bundle / APK → APK. Use your permanent release keystore, keep a private backup outside the repository and increase versionCode for each update. A change of signing key normally requires reinstalling. This preview key is temporary.
 
-## Privacy and limitations
+## Privacy
 
-The app has no Internet permission, analytics, or remote configuration. Assignments and preferences are held in local SharedPreferences. Android's filtering API can deliver hardware key events. The service ignores unrelated events, requests no window content and keeps only the current diagnostic status in memory. The app picker queries launchable apps. QR decoding uses ZXing locally, shows the result and copies it only on request. The scanner uses the compatibility camera API for portrait phones. The temporary helper reads gpio-keys, filters to code 00fa on-device and sends only press edges via an explicit receiver protected by android.permission.DUMP. It cannot provide standalone screen-off support after disconnecting.
-
-Phone model lookup uses A059, A059P, A001T, A024, A069, A069P, A009P and A001 plus model-name aliases. An unrecognized model can preview and test shortcuts on screen. The service ignores hardware events on unrecognized models. Each recognized model still needs physical testing.
-
-## Screenshots and tests
-
-See docs/screenshots for light and dark renders from the simulated Phone (3a) profile. The simulated system has no Essential Space installed. The screenshots show an unconnected service and haptics after switching them off in a test. Haptics default to on.
-
-The standard test command runs 10 local logic tests. For an optional simulated Android flow, run `.\gradlew.bat -PuiTests testDebugUnitTest` with a network connection for Robolectric. The included UI test runs in night mode. Change the qualifier from night to notnight for the light theme. Test screenshots go to app/build/screenshots. Simulated tests cannot determine whether Nothing OS forwards the physical button.
+The Accessibility service filters hardware key events and can dispatch the optional navigation gesture. It cannot read screen content. No pairing code or key history is written by Essentials. The private ADB identity is encrypted with an Android Keystore key. Wireless ADB uses a local connection and service discovery. The QR scanner and apps opened through shortcuts have their own data practices. The package and Wi-Fi controls are optional.

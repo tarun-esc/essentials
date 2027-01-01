@@ -10,15 +10,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tarun-esc/essentials/releases/tag/v0.0.1"><img src="https://img.shields.io/badge/Version-v0.0.1-e53935?style=flat-square" alt="Version v0.0.1"></a>
+  <a href="https://github.com/tarun-esc/essentials/releases"><img src="https://img.shields.io/badge/Version-v0.0.3-e53935?style=flat-square" alt="Version v0.0.3"></a>
   <img src="https://img.shields.io/badge/Status-Prototype-444444?style=flat-square" alt="Prototype">
   <img src="https://img.shields.io/badge/Android-12%2B-444444?style=flat-square" alt="Android 12 and later">
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-444444?style=flat-square" alt="Kotlin and Jetpack Compose">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-444444?style=flat-square" alt="MIT license"></a>
+  <a href="https://github.com/tarun-esc/essentials/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-444444?style=flat-square" alt="MIT license"></a>
 </p>
 
+> [!WARNING]
+> **UPI payments were blocked on the Nothing Phone (3a) during v0.0.3 testing.** Every UPI app tested on that phone refused transactions while the Essentials Accessibility service was enabled. The exact trigger has not been isolated. Other devices and payment apps may behave differently.
+>
+> **If you depend on UPI for everyday payments, skip this pre-release on your primary phone.** Pausing key remapping leaves the Accessibility service enabled.
+
+[Known limitations and how to turn Essentials off](#other-known-limitations)
+
 <p align="center">
-  <a href="https://github.com/tarun-esc/essentials/releases/download/v0.0.1/Essentials-0.0.1-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v0.0.1-e53935?style=for-the-badge&logo=android&logoColor=white" alt="Download Essentials APK"></a>
+  <a href="https://github.com/tarun-esc/essentials/releases"><img src="https://img.shields.io/badge/Download%20APK-Releases-e53935?style=for-the-badge&logo=android&logoColor=white" alt="Download Essentials APK"></a>
 </p>
 
 <p align="center">
@@ -32,10 +39,10 @@
 
 Essentials gives your physical Essential Key a new purpose. Assign different actions to a single press, double press or hold, and change them whenever you like.
 
-Built with Kotlin and Jetpack Compose, Essentials follows a minimal, Nothing-inspired aesthetic and adapts to your phone's light or dark theme. It works locally, with no ads, analytics or internet permission.
+Built with Kotlin and Jetpack Compose, Essentials follows a minimal, Nothing-inspired aesthetic and adapts to your phone's light or dark theme. Assignments stay on your phone. Optional Wireless ADB uses network access to discover debugging ports and connect to this phone. Google Play services and the apps you launch operate under their own permissions.
 
 > [!NOTE]
-> **v0.0.1 is an experimental pre-release.** The remapper has been tested on the author's Nothing Phone (3a). Other device profiles are included, but physical key compatibility varies by model and Nothing OS version.
+> **v0.0.3 is a pre-release.** Testing on a Phone (3a) does not establish compatibility with other phones or firmware versions.
 
 ## Screenshots
 
@@ -43,7 +50,7 @@ Built with Kotlin and Jetpack Compose, Essentials follows a minimal, Nothing-ins
   <img src="docs/screenshots/dark/welcome.png" width="24%" alt="Device detection in dark mode">
   <img src="docs/screenshots/dark/home.png" width="24%" alt="Essential Key home screen in dark mode">
   <img src="docs/screenshots/dark/choose.png" width="24%" alt="Action picker in dark mode">
-  <img src="docs/screenshots/dark/settings.png" width="24%" alt="Settings in dark mode">
+  <img src="docs/screenshots/dark/advanced.png" width="24%" alt="Wireless ADB controls in dark mode">
 </p>
 
 <details>
@@ -52,38 +59,30 @@ Built with Kotlin and Jetpack Compose, Essentials follows a minimal, Nothing-ins
   <img src="docs/screenshots/light/welcome.png" width="24%" alt="Device detection in light mode">
   <img src="docs/screenshots/light/home.png" width="24%" alt="Essential Key home screen in light mode">
   <img src="docs/screenshots/light/choose.png" width="24%" alt="Action picker in light mode">
-  <img src="docs/screenshots/light/settings.png" width="24%" alt="Settings in light mode">
+  <img src="docs/screenshots/light/tutorial.png" width="24%" alt="Setup guide in light mode">
 </p>
 </details>
 
 <sub>Screenshots from the simulated Phone (3a) profile. Permission and service status will vary on real devices.</sub>
 
-## Features
+## Shortcuts
 
-- **Three gestures:** single press, double press and press & hold.
-- **Custom shortcuts:** choose actions independently for each gesture.
-- **Haptic feedback:** enabled by default, with an option to turn it off.
-- **Adjustable timing:** customize the double-press window and hold duration.
-- **Automatic device detection:** identifies recognized Nothing and CMF models on first launch.
-- **Adaptive icon and system theme:** follows your Android launcher and light/dark preference.
-- **Key diagnostics:** test the physical button and assigned shortcuts from inside the app.
-- **Restore Essential Space:** pause remapping and return control of the key to Nothing OS.
-- **Offline-first:** no account, no tracking and no root required for standard operation.
+Choose **Single press**, **Double press** or **Press and hold** on Home. Pick **None** for double press to run each short press immediately on release. Pause remapping at any time without losing your choices.
 
-### Available actions
+| Action | Behavior |
+| --- | --- |
+| Ring, vibrate, mute | Single press only. Cycles in that order and leaves active Do Not Disturb alone. Read the [mute limitations](START-HERE.md#sound-and-shortcuts). |
+| Flashlight | Toggle the rear torch. Android requests camera permission the first time you assign it. |
+| Camera | Prefer the built-in Nothing camera, including a secure camera when locked if available. |
+| QR code scanner | Scan with Google Play services. Choose whether to copy or open the result. |
+| Open an app | Pick a launcher app from a searchable list. |
+| Screenshot | Ask Android to capture the screen. Protected screens can block this. |
+| Circle to Search | Simulate a hold on the bottom navigation bar, where supported. |
+| Google Assistant | Request voice assistance. Google may use Gemini depending on your phone. |
+| Power menu | Open Android’s power dialog. |
+| Essential Space | Open the installed Nothing app while enabled. |
 
-| Action | Single press | Double press | Press & hold |
-|:---|:---:|:---:|:---:|
-| None | ✓ | ✓ | ✓ |
-| Cycle mute / vibrate / ring | ✓ | — | — |
-| Flashlight | ✓ | ✓ | ✓ |
-| Camera | ✓ | ✓ | ✓ |
-| QR code scanner | ✓ | ✓ | ✓ |
-| Open an installed app | ✓ | ✓ | ✓ |
-| Power menu | ✓ | ✓ | ✓ |
-| Open Essential Space* | ✓ | ✓ | ✓ |
-
-*Where Essential Space is installed and exposes a launchable activity. The shortcut opens the app rather than reproducing Nothing's native capture gestures.*
+**Test your key** checks hardware events and lets you simulate gestures. The gear opens timing, haptics, permissions and reset options. **View tutorial** opens the offline guide from onboarding, Home, Settings or Advanced controls.
 
 ## Compatibility
 
@@ -91,7 +90,7 @@ The app requires **Android 12 (API 31) or later**. Recognizing a phone model doe
 
 | Device | Model ID | Physical remapping |
 |:---|:---|:---|
-| Nothing Phone (3a) | A059 | Tested on author's device |
+| Nothing Phone (3a) | A059 | Prototype 0.0.1 tested |
 | Nothing Phone (3a) Pro | A059P | Awaiting testing |
 | Nothing Phone (3a) Lite | A001T | Awaiting testing |
 | Nothing Phone (3) | A024 | Awaiting testing |
@@ -104,92 +103,65 @@ Have one of these phones? [Report your results](https://github.com/tarun-esc/ess
 
 ## Installation
 
-1. Download the APK from [Releases](https://github.com/tarun-esc/essentials/releases).
-2. Open the downloaded APK and allow installation from the source if Android prompts you.
-3. Launch Essentials and confirm the detected device.
-4. Tap **Get started**, then follow the guidance to enable the Essentials accessibility service.
-5. Open **Test your key** to check whether Android delivers your physical key events.
-6. Choose an action for each gesture and enable remapping. Grant additional permissions when the selected action needs them.
+**Read the [UPI warning and limitations](#other-known-limitations) before installing.** Avoid this build on a phone you rely on for UPI payments.
 
-### Permissions
+1. Read the [setup guide](START-HERE.md) before replacing an older build. Enable Essential Space first if you disabled it previously. Reinstalling with a different signing certificate clears your settings.
+2. Install a trusted signed build. Keep Play Protect on. If installation is blocked, see [Play Protect and review](docs/PLAY-PROTECT.md).
+3. Check your phone model and tap **Get started**. Turn on **Accessibility → Essentials** after reviewing the disclosure. If Android restricts it, the setup page has a direct App info shortcut.
+4. Choose a gesture and action. Test the physical button while unlocked.
 
-| Permission / access | Purpose |
-|:---|:---|
-| Accessibility service | Detect physical key events and open the system power menu. |
-| Camera | Toggle the flashlight and scan QR codes. |
-| Do Not Disturb access | Change between mute, vibrate and ring modes. |
-| Vibration | Provide optional haptic feedback. |
+### Optional Wireless ADB
 
-Accessibility access is requested explicitly. Essentials ignores unrelated key events, does not request screen content access, and does not send data off your phone. Assignments are stored on-device.
+Open **Home → Advanced controls** for on-device pairing with Android Wireless debugging. No computer, command line, root or companion app is needed for this flow. Pair each phone separately. Pairing grants Android shell privileges. Use a trusted network. Reconnect when the debugging session ends.
 
-If Android blocks the accessibility service for a sideloaded app, review the Android warning and enable restricted settings for Essentials only if you trust the APK. See [setup and troubleshooting](START-HERE.md) for more information.
+- **Key remapping** switches your custom actions on or off.
+- **Screen-off detection** listens for the Essential Key through a live debugging session. Sleep and firmware restrictions can interrupt this experimental feature.
+- **Disable Essential Space** asks for confirmation, then disables Nothing’s Essential Space and Essential Recorder on the owner profile. **Enable Essential Space** restores apps changed by Essentials. Restore them before uninstalling, clearing app data or switching signing keys.
 
-## Known limitations
+### Permissions and privacy
 
-- Key event delivery depends on Nothing OS and may vary with firmware updates.
-- Screen-off remapping is experimental. A temporary ADB helper is included for devices that do not deliver events through Accessibility. It requires an authorized, active ADB session and is not standalone.
-- While locked or asleep, only the flashlight and sound-mode actions are allowed by Essentials; actual execution depends on the system.
-- If Nothing OS handles the key independently, the original action and an assigned shortcut may both run. You can pause remapping or restore Essential Space without disabling system packages.
-- v0.0.1 is debug-signed. A future build signed with a different key will require uninstalling the current version, which clears saved assignments.
+| Access | Purpose |
+| --- | --- |
+| Accessibility service | Recognize hardware keys, request system actions and dispatch the optional navigation gesture. Screen-content retrieval is disabled. |
+| Camera | Flashlight only. Google’s QR scanner manages its own access. |
+| Notifications | Optional pairing-code reply while the Android pairing sheet remains open. Manual split-screen pairing is available. |
+| Network | Wireless debugging service discovery and a client connection restricted to 127.0.0.1. The app offers no remote host field or arbitrary shell. |
+| Audio, vibration and short wake locks | Switch sound modes, give feedback and finish processing a detected screen-off press. |
 
-To learn about the ADB helper and troubleshooting, see [START-HERE.md](START-HERE.md).
+The app stores shortcuts and an encrypted ADB identity locally. No pairing code or hardware event history is saved. The app has no SMS, phone-state, storage, notification listener or DND policy access. Third-party components and apps you launch have their own data practices.
+
+## Other known limitations
+
+- **Installation** — Google Play Protect blocked installation of an earlier build on the test phone. This preview may also be blocked. Keep Play Protect enabled and stop if it blocks installation.
+- **Permissions** — Physical key remapping requires Android Accessibility. Android may require manual approval of restricted settings. The service can filter key events and perform gestures. Screen-content retrieval is disabled.
+- **Wireless ADB** — Optional advanced features require separate pairing on each phone and grant powerful Android shell access. Use trusted Wi-Fi. You may need to reconnect after a restart or network change.
+- **Essential Space** — Disabling Essential Space also disables Essential Recorder on supported devices. This can stop Nothing’s native capture and recording features. The change persists after reboot and uninstall.
+- **Screen-off shortcuts** — Detection is experimental. Sleep and battery restrictions can interrupt it, and maintaining a connection may increase battery use.
+- **Sound and shortcuts** — Audio mute may still allow vibration. Google may route voice assistance to Gemini. Circle to Search depends on firmware and navigation settings.
+- **Updates** — The preview uses a test signing certificate. A differently signed update may require uninstalling Essentials, which clears saved shortcuts and preferences.
+
+## If payments are blocked or you want to uninstall
+
+1. If you disabled Essential Space, restore it first using **Advanced controls → Enable Essential Space**. Reconnect Wireless ADB if needed.
+2. Turn off **Screen-off detection** and tap **Disconnect** if connected. In Android’s Wireless debugging settings, forget the Essentials pairing and switch off Wireless debugging if you enabled it for Essentials.
+3. In **Android Settings → Accessibility → Essentials**, turn the service off. This stops physical remapping. You can leave the app installed to keep your shortcuts.
+4. Reopen your payment app. If the warning remains, follow the payment provider’s guidance. No workaround has been verified.
+
+When reporting a compatibility issue, include your phone model, Android and Nothing OS versions, payment app name and the exact warning. Leave out UPI IDs, PINs, OTPs, pairing codes and transaction details.
 
 ## Build from source
 
-**Tools:** Android Studio, JDK 17, Android SDK Platform 35 and Build Tools 35.0.0.
-
-```bash
-git clone https://github.com/tarun-esc/essentials.git
-cd essentials
-```
-
-Open the project in Android Studio, or build and run the unit tests using Gradle.
-
-**Windows**
+Open this folder in Android Studio using JDK 17, SDK Platform 35 and Build Tools 35.0.0. Gradle uses Google Maven, Maven Central and JitPack for the pinned ADB dependencies.
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat -PuiTests testDebugUnitTest
 ```
 
-**Linux / macOS**
+On macOS or Linux use `./gradlew`. The second command runs additional Android 15 simulations including UI captures and a local test server for the ADB transport. The [device checklist](docs/PHONE-TESTS.md) covers the remaining hardware checks. [GitHub Actions](.github/workflows/android.yml) builds the debug APK. Use a permanent private signing key for public releases.
 
-```bash
-bash ./gradlew testDebugUnitTest assembleDebug
-```
+## Feedback and credits
 
-The debug APK will be generated at:
+[File an issue](https://github.com/tarun-esc/essentials/issues/new) with your model, Android and Nothing OS versions, and steps to reproduce. Omit pairing codes, network addresses and private content.
 
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-The [build workflow](.github/workflows/android.yml) also runs the tests and produces a debug APK artifact on GitHub Actions. Release signing is separate; never publish your private keystore or passwords.
-
-## Roadmap
-
-- [x] v0.0.1 — Functional prototype and initial Phone (3a) testing
-- [ ] Improve key detection and reliability across devices
-- [ ] Refine UI, icon presentation and animations
-- [ ] Improve setup instructions and diagnostics
-- [ ] Explore reliable standalone screen-off remapping
-- [ ] Expand the shortcut library and compatibility testing
-- [ ] Establish permanent release signing and stable releases
-
-See the [changelog](CHANGELOG.md) for version history.
-
-## Contributing
-
-Bug reports, feature suggestions and compatibility testing are welcome.
-
-- [Report a bug or request a feature](https://github.com/tarun-esc/essentials/issues)
-- [Browse the source and submit a pull request](https://github.com/tarun-esc/essentials/pulls)
-
-When reporting a key detection issue, include the phone model, Android and Nothing OS versions, assigned action, screen state and the event count from **Test your key**. Please omit serial numbers, personal information and unrelated logs.
-
-## Credits & license
-
-Developed by [Tarun Kumar (@tarun-esc)](https://github.com/tarun-esc).
-
-The original source code is licensed under the [MIT License](LICENSE). Fonts, icons, libraries and device artwork retain their respective licenses or ownership. See [ASSETS.md](ASSETS.md) for sources and third-party notices. Manufacturer artwork is not covered by the source-code license.
-
-Essentials is an independent community project and is not affiliated with, endorsed by or officially supported by Nothing Technology Limited or CMF.
+See [artwork and component credits](ASSETS.md) and the repository’s [license](https://github.com/tarun-esc/essentials/blob/main/LICENSE). Third-party artwork and libraries have their own terms. Essentials is independent of Nothing Technology Limited.

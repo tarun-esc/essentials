@@ -17,15 +17,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 
 val Display = FontFamily(Font(R.font.space))
+val AppType = Typography()
 val Red = Color(0xffef303c)
 val ink @Composable get() = MaterialTheme.colorScheme.onBackground
 val muted @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 val panel @Composable get() = MaterialTheme.colorScheme.surface
 val bg @Composable get() = MaterialTheme.colorScheme.background
 val light = lightColorScheme(primary=Color(0xff171717),onPrimary=Color.White,background=Color(0xfff4f4f2),
-    surface=Color.White,onSurface=Color(0xff171717),onBackground=Color(0xff121212),onSurfaceVariant=Color(0xff686869))
+    secondaryContainer=Color(0xffdededb),surface=Color.White,onSurface=Color(0xff171717),onBackground=Color(0xff121212),onSurfaceVariant=Color(0xff686869))
 val dark = darkColorScheme(primary=Color.White,onPrimary=Color.Black,background=Color(0xff080808),
-    surface=Color(0xff1c1c1c),onSurface=Color.White,onBackground=Color(0xfff9f9f9),onSurfaceVariant=Color(0xffaeaeae))
+    secondaryContainer=Color(0xff414141),surface=Color(0xff1c1c1c),onSurface=Color.White,onBackground=Color(0xfff9f9f9),onSurfaceVariant=Color(0xffaeaeae))
 
 val Phone.photo get() = when(this) {
     Phone.A -> R.drawable.phone1
@@ -44,6 +45,9 @@ val Shortcut.icon get() = when(this) {
     Shortcut.FLASH -> R.drawable.ic_flashlight
     Shortcut.QR -> R.drawable.ic_qr_code
     Shortcut.APP -> R.drawable.ic_grid_3x3
+    Shortcut.SCREENSHOT -> R.drawable.ic_scan
+    Shortcut.CIRCLE -> R.drawable.ic_circle_search
+    Shortcut.ASSISTANT -> R.drawable.ic_assistant
     Shortcut.POWER -> R.drawable.ic_power
     Shortcut.SPACE -> R.drawable.ic_layers_2
 }
@@ -57,8 +61,8 @@ val Shortcut.icon get() = when(this) {
     Text(title.uppercase(),Modifier.padding(start=5.dp,top=25.dp,bottom=10.dp),color=muted,
         fontSize=11.sp,letterSpacing=1.4.sp,fontFamily=FontFamily.Monospace)
 }
-@Composable fun Heading(value:String) {
-    Text(value,Modifier.padding(top=13.dp,bottom=22.dp),fontFamily=Display,color=ink,
+@Composable fun Heading(value:String, modifier:Modifier=Modifier) {
+    Text(value,modifier.padding(top=13.dp,bottom=22.dp),fontFamily=Display,color=ink,
         fontSize=35.sp,lineHeight=40.sp,letterSpacing=(-1.2).sp)
 }
 @Composable fun Group(content:@Composable ColumnScope.()->Unit) {
@@ -88,15 +92,6 @@ val Shortcut.icon get() = when(this) {
     Button(onClick=tap,modifier=Modifier.fillMaxWidth().heightIn(min=58.dp),
         colors=ButtonDefaults.buttonColors(containerColor=ink,contentColor=bg)) {
         Text(label,fontSize=17.sp,fontWeight=FontWeight.Medium)
-    }
-}
-@Composable fun DotMark() {
-    val c=ink
-    Canvas(Modifier.width(32.dp).height(24.dp)) {
-        for(y in 0..4) for(x in 0..6) {
-            if (x==0 || y%2==0 && x<4 || (y==4 && x==6))
-                drawCircle(if(x==6) Red else c,1.65.dp.toPx(),Offset((2+x*4.5f).dp.toPx(),(3+y*4.5f).dp.toPx()))
-        }
     }
 }
 @Composable fun PhoneArt(phone: Phone?) {

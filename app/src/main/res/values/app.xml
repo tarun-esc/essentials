@@ -5,6 +5,6 @@
         <item name="android:windowSplashScreenBackground">@color/launch</item>
         <item name="android:colorAccent">#EA3840</item>
     </style>
-    <color name="launch">#F6F6F4</color>
-    <string name="service_details">Recognizes presses of the Essential Key to run your shortcuts. Android gives key filters access to hardware key events. Essentials ignores other keys, does not read your screen and sends no data off your phone.</string>
+    <color name="launch">#F4F4F2</color>
+    <string name="service_details">Recognizes the Essential Key and runs your shortcuts. For Circle to Search, it can press and hold the navigation bar. It ignores other keys and cannot read screen content.</string>
 </resources>
